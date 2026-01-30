@@ -9,6 +9,15 @@ const instanceId = (
 	Math.random().toString(36).slice(-7)
 )
 
+const hashMini = (x) => {
+	const json = `${JSON.stringify(x)}`
+	const hash = json.split('').reduce((hash, char, i) => {
+		return Math.imul(31, hash) + json.charCodeAt(i) | 0
+	}, 0x811c9dc5)
+	return ('0000000' + (hash >>> 0).toString(16)).substr(-8)
+}
+
+
 const hashify = (x, _algorithm = 'SHA-256') => {
 	const json = `${JSON.stringify(x)}`
 	return Promise.resolve(sha256(json))
@@ -335,4 +344,4 @@ const getFuzzyHash = async (fp) => {
 	return fuzzyFingerprint
 }
 
-export { hashMini, instanceId, hashify, getBotHash, getFuzzyHash, cipher }
+export { instanceId, hashMini, hashify, getBotHash, getFuzzyHash, cipher }
