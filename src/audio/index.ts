@@ -68,7 +68,7 @@ async function hasFakeAudio() {
 		context.oncomplete = (event) => {
 			const channelData = event.renderedBuffer.getChannelData?.(0)
 			if (!channelData) resolve(false)
-			resolve(''+[...new Set(channelData)] !== '0')
+			resolve('' + [...new Set(channelData)] !== '0')
 		}
 	}).finally(() => oscillator.disconnect())
 }
@@ -83,7 +83,7 @@ export default async function getOfflineAudioContext() {
 		} catch (err) { }
 
 		if (!window.OfflineAudioContext) {
-			logTestResult({test: 'audio', passed: false})
+			logTestResult({ test: 'audio', passed: false })
 			return
 		}
 
@@ -150,6 +150,7 @@ export default async function getOfflineAudioContext() {
 			compressorGainReduction: number
 		}
 		const getRenderedBuffer = (context: OfflineAudioContext): Promise<AudioData | null> => (new Promise((resolve) => {
+			const timeout = setTimeout(() => resolve(null), 1000)
 			const analyser = context.createAnalyser()
 			const oscillator = context.createOscillator()
 			const dynamicsCompressor = context.createDynamicsCompressor()
@@ -160,7 +161,7 @@ export default async function getOfflineAudioContext() {
 				dynamicsCompressor.threshold.value = -50
 				dynamicsCompressor.knee.value = 40
 				dynamicsCompressor.attack.value = 0
-			} catch (err) {}
+			} catch (err) { }
 
 			oscillator.connect(dynamicsCompressor)
 			dynamicsCompressor.connect(analyser)
@@ -170,6 +171,7 @@ export default async function getOfflineAudioContext() {
 			context.startRendering()
 
 			return context.addEventListener('complete', (event) => {
+				clearTimeout(timeout)
 				try {
 					dynamicsCompressor.disconnect()
 					oscillator.disconnect()
@@ -260,7 +262,7 @@ export default async function getOfflineAudioContext() {
 		// sample noise factor
 		const getRandFromRange = (min: number, max: number) => Math.floor(Math.random() * (max - min + 1)) + min
 		const getCopyFrom = (rand: number, buffer: AudioBuffer, copy: Float32Array) => {
-			const {length} = buffer
+			const { length } = buffer
 
 			const max = 20;
 			const start = getRandFromRange(275, length - (max + 1));
@@ -293,12 +295,12 @@ export default async function getOfflineAudioContext() {
 				const result = [...new Set([
 					...getCopyFrom(
 						AUDIO_TRAP,
-						new AudioBuffer({length, sampleRate: 44100}),
+						new AudioBuffer({ length, sampleRate: 44100 }),
 						new Float32Array(length),
 					),
 					...getCopyTo(
 						AUDIO_TRAP,
-						new AudioBuffer({length, sampleRate: 44100}),
+						new AudioBuffer({ length, sampleRate: 44100 }),
 						new Float32Array(length),
 					),
 				])]
@@ -421,7 +423,7 @@ export default async function getOfflineAudioContext() {
 			lied = true
 			documentLie('AudioBuffer', 'sample noise detected')
 		}
-		const pattern = ''+[
+		const pattern = '' + [
 			compressorGainReduction,
 			floatFrequencyDataSum,
 			floatTimeDomainDataSum,
@@ -433,7 +435,7 @@ export default async function getOfflineAudioContext() {
 			sendToTrash('AudioBuffer', 'suspicious frequency data')
 		}
 
-		logTestResult({time: timer.stop(), test: 'audio', passed: true})
+		logTestResult({ time: timer.stop(), test: 'audio', passed: true })
 		return {
 			totalUniqueSamples,
 			compressorGainReduction,
@@ -447,7 +449,7 @@ export default async function getOfflineAudioContext() {
 			lied,
 		}
 	} catch (error) {
-		logTestResult({test: 'audio', passed: false})
+		logTestResult({ test: 'audio', passed: false })
 		captureError(error, 'OfflineAudioContext failed or blocked by client')
 		return
 	}
@@ -491,46 +493,38 @@ export function audioHTML(fp: any) {
 	<div class="relative col-four${lied ? ' rejected' : ''}">
 		<span class="aside-note">${performanceLogger.getLog().audio}</span>
 		<strong>Audio</strong><span class="${lied ? 'lies ' : LowerEntropy.AUDIO ? 'bold-fail ' : ''}hash">${hashSlice($hash)}</span>
-		<div class="help" title="AudioBuffer.getChannelData()">sum: ${
-			!sampleSum ? HTMLNote.BLOCKED : (!validAudio || matchesKnownAudio) ? sampleSum : getDiffs({
-				stringA: knownSums[0],
-				stringB: sampleSum,
-				charDiff: true,
-				decorate: (diff) => `<span class="bold-fail">${diff}</span>`,
-			})
+		<div class="help" title="AudioBuffer.getChannelData()">sum: ${!sampleSum ? HTMLNote.BLOCKED : (!validAudio || matchesKnownAudio) ? sampleSum : getDiffs({
+		stringA: knownSums[0],
+		stringB: sampleSum,
+		charDiff: true,
+		decorate: (diff) => `<span class="bold-fail">${diff}</span>`,
+	})
 		}</div>
-		<div class="help" title="DynamicsCompressorNode.reduction">gain: ${
-			compressorGainReduction || HTMLNote.BLOCKED
+		<div class="help" title="DynamicsCompressorNode.reduction">gain: ${compressorGainReduction || HTMLNote.BLOCKED
 		}</div>
-		<div class="help" title="AnalyserNode.getFloatFrequencyData()">freq: ${
-			floatFrequencyDataSum || HTMLNote.BLOCKED
+		<div class="help" title="AnalyserNode.getFloatFrequencyData()">freq: ${floatFrequencyDataSum || HTMLNote.BLOCKED
 		}</div>
-		<div class="help" title="AnalyserNode.getFloatTimeDomainData()">time: ${
-			floatTimeDomainDataSum || HTMLNote.UNSUPPORTED
+		<div class="help" title="AnalyserNode.getFloatTimeDomainData()">time: ${floatTimeDomainDataSum || HTMLNote.UNSUPPORTED
 		}</div>
-		<div class="help" title="AudioBuffer.getChannelData()\nAudioBuffer.copyFromChannel()\nAudioBuffer.copyToChannel">trap: ${
-			!noise ? AUDIO_TRAP : getDiffs({
-				stringA: AUDIO_TRAP,
-				stringB: noise,
-				charDiff: true,
-				decorate: (diff) => `<span class="bold-fail">${diff}</span>`,
-			})
+		<div class="help" title="AudioBuffer.getChannelData()\nAudioBuffer.copyFromChannel()\nAudioBuffer.copyToChannel">trap: ${!noise ? AUDIO_TRAP : getDiffs({
+			stringA: AUDIO_TRAP,
+			stringB: noise,
+			charDiff: true,
+			decorate: (diff) => `<span class="bold-fail">${diff}</span>`,
+		})
 		}</div>
 		<div>unique: ${totalUniqueSamples}</div>
-		<div class="help" title="AudioBuffer.getChannelData()">data:${
-			''+binsSample[0] == 'undefined' ? ` ${HTMLNote.BLOCKED}` :
+		<div class="help" title="AudioBuffer.getChannelData()">data:${'' + binsSample[0] == 'undefined' ? ` ${HTMLNote.BLOCKED}` :
 			`<span class="sub-hash">${hashMini(binsSample)}</span>`
 		}</div>
-		<div class="help" title="AudioBuffer.copyFromChannel()">copy:${
-			''+copySample[0] == 'undefined' ? ` ${HTMLNote.BLOCKED}` :
+		<div class="help" title="AudioBuffer.copyFromChannel()">copy:${'' + copySample[0] == 'undefined' ? ` ${HTMLNote.BLOCKED}` :
 			`<span class="sub-hash">${hashMini(copySample)}</span>`
 		}</div>
-		<div>values: ${
-			modal(
-				'creep-offline-audio-context',
-				Object.keys(values).map((key) => `<div>${key}: ${values[key]}</div>`).join(''),
-				hashMini(values),
-			)
+		<div>values: ${modal(
+			'creep-offline-audio-context',
+			Object.keys(values).map((key) => `<div>${key}: ${values[key]}</div>`).join(''),
+			hashMini(values),
+		)
 		}</div>
 	</div>
 	`

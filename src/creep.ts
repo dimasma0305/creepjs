@@ -29,7 +29,7 @@ import getWebRTCData, { getWebRTCDevices, webrtcHTML } from './webrtc'
 import getWindowFeatures, { windowFeaturesHTML } from './window'
 import getBestWorkerScope, { Scope, spawnWorker, workerScopeHTML } from './worker'
 
-!async function() {
+async function main() {
 	'use strict';
 
 	const scope = await spawnWorker()
@@ -314,31 +314,31 @@ import getBestWorkerScope, { Scope, spawnWorker, workerScopeHTML } from './worke
 		}
 
 		const fingerprint = {
-			workerScope: !workerScopeComputed ? undefined : { ...workerScopeComputed, $hash: workerHash},
-			navigator: !navigatorComputed ? undefined : {...navigatorComputed, $hash: navigatorHash},
-			windowFeatures: !windowFeaturesComputed ? undefined : {...windowFeaturesComputed, $hash: windowHash},
-			headless: !headlessComputed ? undefined : {...headlessComputed, $hash: headlessHash},
-			htmlElementVersion: !htmlElementVersionComputed ? undefined : {...htmlElementVersionComputed, $hash: htmlHash},
-			cssMedia: !cssMediaComputed ? undefined : {...cssMediaComputed, $hash: cssMediaHash},
-			css: !cssComputed ? undefined : {...cssComputed, $hash: cssHash},
-			screen: !screenComputed ? undefined : {...screenComputed, $hash: screenHash},
-			voices: !voicesComputed ? undefined : {...voicesComputed, $hash: voicesHash},
-			media: !mediaComputed ? undefined : {...mediaComputed, $hash: mediaHash},
-			canvas2d: !canvas2dComputed ? undefined : {...canvas2dComputed, $hash: canvas2dHash},
-			canvasWebgl: !canvasWebglComputed ? undefined : {...canvasWebglComputed, pixels: pixelsHash, pixels2: pixels2Hash, $hash: canvasWebglHash},
-			maths: !mathsComputed ? undefined : {...mathsComputed, $hash: mathsHash},
-			consoleErrors: !consoleErrorsComputed ? undefined : {...consoleErrorsComputed, $hash: consoleErrorsHash},
-			timezone: !timezoneComputed ? undefined : {...timezoneComputed, $hash: timezoneHash},
-			clientRects: !clientRectsComputed ? undefined : {...clientRectsComputed, $hash: rectsHash},
-			offlineAudioContext: !offlineAudioContextComputed ? undefined : {...offlineAudioContextComputed, $hash: audioHash},
-			fonts: !fontsComputed ? undefined : {...fontsComputed, $hash: fontsHash},
-			lies: !liesComputed ? undefined : {...liesComputed, $hash: liesHash},
-			trash: !trashComputed ? undefined : {...trashComputed, $hash: trashHash},
-			capturedErrors: !capturedErrorsComputed ? undefined : {...capturedErrorsComputed, $hash: errorsHash},
-			svg: !svgComputed ? undefined : {...svgComputed, $hash: svgHash },
-			resistance: !resistanceComputed ? undefined : {...resistanceComputed, $hash: resistanceHash},
-			intl: !intlComputed ? undefined : {...intlComputed, $hash: intlHash},
-			features: !featuresComputed ? undefined : {...featuresComputed, $hash: featuresHash},
+			workerScope: !workerScopeComputed ? undefined : { ...workerScopeComputed, $hash: workerHash },
+			navigator: !navigatorComputed ? undefined : { ...navigatorComputed, $hash: navigatorHash },
+			windowFeatures: !windowFeaturesComputed ? undefined : { ...windowFeaturesComputed, $hash: windowHash },
+			headless: !headlessComputed ? undefined : { ...headlessComputed, $hash: headlessHash },
+			htmlElementVersion: !htmlElementVersionComputed ? undefined : { ...htmlElementVersionComputed, $hash: htmlHash },
+			cssMedia: !cssMediaComputed ? undefined : { ...cssMediaComputed, $hash: cssMediaHash },
+			css: !cssComputed ? undefined : { ...cssComputed, $hash: cssHash },
+			screen: !screenComputed ? undefined : { ...screenComputed, $hash: screenHash },
+			voices: !voicesComputed ? undefined : { ...voicesComputed, $hash: voicesHash },
+			media: !mediaComputed ? undefined : { ...mediaComputed, $hash: mediaHash },
+			canvas2d: !canvas2dComputed ? undefined : { ...canvas2dComputed, $hash: canvas2dHash },
+			canvasWebgl: !canvasWebglComputed ? undefined : { ...canvasWebglComputed, pixels: pixelsHash, pixels2: pixels2Hash, $hash: canvasWebglHash },
+			maths: !mathsComputed ? undefined : { ...mathsComputed, $hash: mathsHash },
+			consoleErrors: !consoleErrorsComputed ? undefined : { ...consoleErrorsComputed, $hash: consoleErrorsHash },
+			timezone: !timezoneComputed ? undefined : { ...timezoneComputed, $hash: timezoneHash },
+			clientRects: !clientRectsComputed ? undefined : { ...clientRectsComputed, $hash: rectsHash },
+			offlineAudioContext: !offlineAudioContextComputed ? undefined : { ...offlineAudioContextComputed, $hash: audioHash },
+			fonts: !fontsComputed ? undefined : { ...fontsComputed, $hash: fontsHash },
+			lies: !liesComputed ? undefined : { ...liesComputed, $hash: liesHash },
+			trash: !trashComputed ? undefined : { ...trashComputed, $hash: trashHash },
+			capturedErrors: !capturedErrorsComputed ? undefined : { ...capturedErrorsComputed, $hash: errorsHash },
+			svg: !svgComputed ? undefined : { ...svgComputed, $hash: svgHash },
+			resistance: !resistanceComputed ? undefined : { ...resistanceComputed, $hash: resistanceHash },
+			intl: !intlComputed ? undefined : { ...intlComputed, $hash: intlHash },
+			features: !featuresComputed ? undefined : { ...featuresComputed, $hash: featuresHash },
 		}
 		return {
 			fingerprint,
@@ -440,12 +440,12 @@ import getBestWorkerScope, { Scope, spawnWorker, workerScopeHTML } from './worke
 			!fp.screen || fp.screen.lied || privacyResistFingerprinting || LowerEntropy.SCREEN ? undefined :
 				hardenEntropy(
 					fp.workerScope, {
-						height: fp.screen.height,
-						width: fp.screen.width,
-						pixelDepth: fp.screen.pixelDepth,
-						colorDepth: fp.screen.colorDepth,
-						lied: fp.screen.lied,
-					},
+					height: fp.screen.height,
+					width: fp.screen.width,
+					pixelDepth: fp.screen.pixelDepth,
+					colorDepth: fp.screen.colorDepth,
+					lied: fp.screen.lied,
+				},
 				)
 		),
 		workerScope: !fp.workerScope || fp.workerScope.lied ? undefined : {
@@ -463,16 +463,16 @@ import getBestWorkerScope, { Scope, spawnWorker, workerScopeHTML } from './worke
 			timezoneLocation: (
 				!LowerEntropy.TIME_ZONE ?
 					hardenEntropy(fp.workerScope, fp.workerScope.timezoneLocation) :
-						undefined
+					undefined
 			),
 			webglRenderer: (
-				(fp.workerScope.gpu.confidence != 'low') ? fp.workerScope.gpu.compressedGPU : undefined
+				(fp.workerScope.gpu && fp.workerScope.gpu.confidence != 'low') ? fp.workerScope.gpu.compressedGPU : undefined
 			),
 			webglVendor: (
-				(fp.workerScope.gpu.confidence != 'low') ? fp.workerScope.webglVendor : undefined
+				(fp.workerScope.gpu && fp.workerScope.gpu.confidence != 'low') ? fp.workerScope.webglVendor : undefined
 			),
 			userAgentData: {
-				...fp.workerScope.userAgentData,
+				...(fp.workerScope.userAgentData || {}),
 				// loose
 				brandsVersion: undefined,
 				uaFullVersion: undefined,
@@ -531,7 +531,7 @@ import getBestWorkerScope, { Scope, spawnWorker, workerScopeHTML } from './worke
 			reducedMotion: caniuse(() => fp.cssMedia.mediaCSS['prefers-reduced-motion']),
 			colorScheme: (
 				braveFingerprintingBlocking ? undefined :
-				caniuse(() => fp.cssMedia.mediaCSS['prefers-color-scheme'])
+					caniuse(() => fp.cssMedia.mediaCSS['prefers-color-scheme'])
 			),
 			monochrome: caniuse(() => fp.cssMedia.mediaCSS.monochrome),
 			invertedColors: caniuse(() => fp.cssMedia.mediaCSS['inverted-colors']),
@@ -544,7 +544,7 @@ import getBestWorkerScope, { Scope, spawnWorker, workerScopeHTML } from './worke
 			screenQuery: (
 				privacyResistFingerprinting || (LowerEntropy.SCREEN || LowerEntropy.IFRAME_SCREEN) ?
 					undefined :
-						hardenEntropy(fp.workerScope, caniuse(() => fp.cssMedia.screenQuery))
+					hardenEntropy(fp.workerScope, caniuse(() => fp.cssMedia.screenQuery))
 			),
 		},
 		css: !fp.css ? undefined : fp.css.system.fonts,
@@ -573,7 +573,7 @@ import getBestWorkerScope, { Scope, spawnWorker, workerScopeHTML } from './worke
 	const [fpHash, creepHash] = await Promise.all([hashify(fp), hashify(creep)]).catch((error) => {
 		console.error(error.message)
 	}) || []
-	
+
 	const blankFingerprint = '0000000000000000000000000000000000000000000000000000000000000000'
 	const el = document.getElementById('fingerprint-data')
 	patch(el, html`
@@ -725,9 +725,10 @@ import getBestWorkerScope, { Scope, spawnWorker, workerScopeHTML } from './worke
 		setTimeout(() => {
 			patch(document.getElementById('creep-fingerprint'), html`
 				<div class="ellipsis-all">FP ID: ${creepHash?.split('').map((x: string, i: number) => {
-					return `<span style="display:inline-block;animation: reveal-fingerprint ${i*rand(1, 5)}ms ${i*rand(1, 10)}ms ease both">${x}</span>`
-				}).join('')}</div>
+				return `<span style="display:inline-block;animation: reveal-fingerprint ${i * rand(1, 5)}ms ${i * rand(1, 10)}ms ease both">${x}</span>`
+			}).join('')}</div>
 			`)
 		}, 50)
 	})
-}()
+}
+main()

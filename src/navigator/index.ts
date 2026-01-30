@@ -27,7 +27,7 @@ export default async function getNavigator(workerScope) {
 		) || false
 
 		const credibleUserAgent = (
-			'chrome' in window ? navigator.userAgent.includes(navigator.appVersion) : true
+			(typeof window !== 'undefined' && 'chrome' in window) ? navigator.userAgent.includes(navigator.appVersion) : true
 		)
 		const data = {
 			platform: attempt(() => {
@@ -48,7 +48,7 @@ export default async function getNavigator(workerScope) {
 					)
 				}
 
-				if (platform != workerScope.platform) {
+				if (workerScope && platform != workerScope.platform) {
 					lied = true // documented in the worker source
 				}
 
@@ -81,7 +81,7 @@ export default async function getNavigator(workerScope) {
 					sendToTrash(`userAgent is gibberish`, userAgent)
 				}
 
-				if (userAgent != workerScope.userAgent) {
+				if (workerScope && userAgent != workerScope.userAgent) {
 					lied = true // documented in the worker source
 				}
 
@@ -124,12 +124,12 @@ export default async function getNavigator(workerScope) {
 
 				// @ts-expect-error memory is undefined if not supported
 				const memory = performance?.memory?.jsHeapSizeLimit || null
-				const memoryInGigabytes = memory ? +(memory/1073741824).toFixed(1) : 0
+				const memoryInGigabytes = memory ? +(memory / 1073741824).toFixed(1) : 0
 				if (memoryInGigabytes > deviceMemory) {
 					sendToTrash('deviceMemory', `available memory ${memoryInGigabytes}GB is greater than device memory ${deviceMemory}GB`)
 				}
 
-				if (deviceMemory !== workerScope.deviceMemory) {
+				if (workerScope && deviceMemory !== workerScope.deviceMemory) {
 					lied = true // documented in the worker source
 				}
 
@@ -182,7 +182,7 @@ export default async function getNavigator(workerScope) {
 
 				const { hardwareConcurrency } = navigator
 
-				if (hardwareConcurrency !== workerScope.hardwareConcurrency) {
+				if (workerScope && hardwareConcurrency !== workerScope.hardwareConcurrency) {
 					lied = true // documented in the worker source
 				}
 
@@ -202,7 +202,7 @@ export default async function getNavigator(workerScope) {
 					return `${languages.join(', ')} (${language})`
 				}
 
-				if (language != workerScope.language) {
+				if (workerScope && language != workerScope.language) {
 					lied = true
 					documentLie(
 						`Navigator.language`,
@@ -210,7 +210,7 @@ export default async function getNavigator(workerScope) {
 					)
 				}
 
-				if (languages !== workerScope.languages) {
+				if (workerScope && languages !== workerScope.languages) {
 					lied = true
 					documentLie(
 						`Navigator.languages`,
@@ -236,7 +236,7 @@ export default async function getNavigator(workerScope) {
 			plugins: attempt(() => {
 				// https://html.spec.whatwg.org/multipage/system-state.html#pdf-viewing-support
 				const { plugins } = navigator
-				if (!(plugins instanceof PluginArray)) {
+				if (typeof PluginArray === 'undefined' || !(plugins instanceof PluginArray)) {
 					return
 				}
 				const response = plugins ? [...plugins]
@@ -337,37 +337,37 @@ export default async function getNavigator(workerScope) {
 
 			// https://w3c.github.io/permissions/#permission-registry
 			const permissions = !('permissions' in navigator) ? undefined : Promise.all([
-					getPermissionState('accelerometer'),
-					getPermissionState('ambient-light-sensor'),
-					getPermissionState('background-fetch'),
-					getPermissionState('background-sync'),
-					getPermissionState('bluetooth'),
-					getPermissionState('camera'),
-					getPermissionState('clipboard'),
-					getPermissionState('device-info'),
-					getPermissionState('display-capture'),
-					getPermissionState('gamepad'),
-					getPermissionState('geolocation'),
-					getPermissionState('gyroscope'),
-					getPermissionState('magnetometer'),
-					getPermissionState('microphone'),
-					getPermissionState('midi'),
-					getPermissionState('nfc'),
-					getPermissionState('notifications'),
-					getPermissionState('persistent-storage'),
-					getPermissionState('push'),
-					getPermissionState('screen-wake-lock'),
-					getPermissionState('speaker'),
-					getPermissionState('speaker-selection'),
-				]).then((permissions) => permissions.reduce((acc, perm) => {
-					const { state, name } = perm || {}
-					if (acc[state]) {
-						acc[state].push(name)
-						return acc
-					}
-					acc[state] = [name]
+				getPermissionState('accelerometer'),
+				getPermissionState('ambient-light-sensor'),
+				getPermissionState('background-fetch'),
+				getPermissionState('background-sync'),
+				getPermissionState('bluetooth'),
+				getPermissionState('camera'),
+				getPermissionState('clipboard'),
+				getPermissionState('device-info'),
+				getPermissionState('display-capture'),
+				getPermissionState('gamepad'),
+				getPermissionState('geolocation'),
+				getPermissionState('gyroscope'),
+				getPermissionState('magnetometer'),
+				getPermissionState('microphone'),
+				getPermissionState('midi'),
+				getPermissionState('nfc'),
+				getPermissionState('notifications'),
+				getPermissionState('persistent-storage'),
+				getPermissionState('push'),
+				getPermissionState('screen-wake-lock'),
+				getPermissionState('speaker'),
+				getPermissionState('speaker-selection'),
+			]).then((permissions) => permissions.reduce((acc, perm) => {
+				const { state, name } = perm || {}
+				if (acc[state]) {
+					acc[state].push(name)
 					return acc
-				}, {})).catch((error) => console.error(error))
+				}
+				acc[state] = [name]
+				return acc
+			}, {})).catch((error) => console.error(error))
 			return permissions
 		}, 'permissions failed')
 
@@ -512,22 +512,18 @@ export function navigatorHTML(fp) {
 	<span class="time">${performanceLogger.getLog().navigator}</span>
 	<div class="col-six${lied ? ' rejected' : ''}">
 		<strong>Navigator</strong><span class="${lied ? 'lies ' : ''}hash">${hashSlice($hash)}</span>
-		<div>properties (${count(properties)}): ${
-		modal(
-			`${id}-properties`,
-			properties.join(', '),
-			hashMini(properties),
-		)
+		<div>properties (${count(properties)}): ${modal(
+		`${id}-properties`,
+		properties.join(', '),
+		hashMini(properties),
+	)
 		}</div>
 		<div class="help" title="Navigator.doNotTrack">dnt: ${'' + doNotTrack}</div>
-		<div class="help" title="Navigator.globalPrivacyControl">gpc: ${
-		'' + globalPrivacyControl == 'undefined' ? HTMLNote.UNSUPPORTED : '' + globalPrivacyControl
+		<div class="help" title="Navigator.globalPrivacyControl">gpc: ${'' + globalPrivacyControl == 'undefined' ? HTMLNote.UNSUPPORTED : '' + globalPrivacyControl
 		}</div>
-		<div class="help" title="Navigator.language\nNavigator.languages">lang: ${
-			!blocked[language] ? language : HTMLNote.BLOCKED
+		<div class="help" title="Navigator.language\nNavigator.languages">lang: ${!blocked[language] ? language : HTMLNote.BLOCKED
 		}</div>
-		<div>mimeTypes (${count(mimeTypes)}): ${
-		!blocked['' + mimeTypes] ?
+		<div>mimeTypes (${count(mimeTypes)}): ${!blocked['' + mimeTypes] ?
 			modal(
 				`${id}-mimeTypes`,
 				mimeTypes.join('<br>'),
@@ -535,15 +531,13 @@ export function navigatorHTML(fp) {
 			) :
 			HTMLNote.BLOCKED
 		}</div>
-		<div class="help" title="Permissions.query()">permissions (${''+permissionsGranted}): ${
-			!permissions || !permissionsKeys ? HTMLNote.UNSUPPORTED : modal(
-				'creep-permissions',
-				permissionsKeys.map((key) => `<div class="perm perm-${key}"><strong>${key}</strong>:<br>${permissions[key].join('<br>')}</div>`).join(''),
-				hashMini(permissions),
-			)
+		<div class="help" title="Permissions.query()">permissions (${'' + permissionsGranted}): ${!permissions || !permissionsKeys ? HTMLNote.UNSUPPORTED : modal(
+			'creep-permissions',
+			permissionsKeys.map((key) => `<div class="perm perm-${key}"><strong>${key}</strong>:<br>${permissions[key].join('<br>')}</div>`).join(''),
+			hashMini(permissions),
+		)
 		}</div>
-		<div>plugins (${count(plugins)}): ${
-		!blocked['' + plugins] ?
+		<div>plugins (${count(plugins)}): ${!blocked['' + plugins] ?
 			modal(
 				`${id}-plugins`,
 				plugins.map((plugin) => plugin.name).join('<br>'),
@@ -573,27 +567,27 @@ export function navigatorHTML(fp) {
 		<div class="block-text help" title="Navigator.userAgentData\nNavigatorUAData.getHighEntropyValues()">
 			<div>
 			${((userAgentData) => {
-				const {
-					architecture,
-					bitness,
-					brandsVersion,
-					uaFullVersion,
-					mobile,
-					model,
-					platformVersion,
-					platform,
-				} = userAgentData || {}
+			const {
+				architecture,
+				bitness,
+				brandsVersion,
+				uaFullVersion,
+				mobile,
+				model,
+				platformVersion,
+				platform,
+			} = userAgentData || {}
 
-				// @ts-ignore
-				const windowsRelease = computeWindowsRelease({ platform, platformVersion })
+			// @ts-ignore
+			const windowsRelease = computeWindowsRelease({ platform, platformVersion })
 
-				return !userAgentData ? HTMLNote.UNSUPPORTED : `
+			return !userAgentData ? HTMLNote.UNSUPPORTED : `
 					${(brandsVersion || []).join(',')}${uaFullVersion ? ` (${uaFullVersion})` : ''}
 					<br>${windowsRelease || `${platform} ${platformVersion}`} ${architecture ? `${architecture}${bitness ? `_${bitness}` : ''}` : ''}
 					${model ? `<br>${model}` : ''}
 					${mobile ? '<br>mobile' : ''}
 				`
-			})(userAgentData)}
+		})(userAgentData)}
 			</div>
 		</div>
 	</div>
@@ -602,11 +596,10 @@ export function navigatorHTML(fp) {
 		<div class="block-text help" title="Navigator.deviceMemory\nNavigator.hardwareConcurrency\nNavigator.maxTouchPoints\nNavigator.oscpu\nNavigator.platform\nNavigator.userAgent\nBluetooth.getAvailability()">
 			${oscpu ? oscpu : ''}
 			${`${oscpu ? '<br>' : ''}${system}${platform ? ` (${platform})` : ''}`}
-			${device ? `<br>${device}` : HTMLNote.BLOCKED}${
-				hardwareConcurrency && deviceMemory ? `<br>cores: ${hardwareConcurrency}, ram: ${deviceMemory}` :
-				hardwareConcurrency && !deviceMemory ? `<br>cores: ${hardwareConcurrency}` :
+			${device ? `<br>${device}` : HTMLNote.BLOCKED}${hardwareConcurrency && deviceMemory ? `<br>cores: ${hardwareConcurrency}, ram: ${deviceMemory}` :
+			hardwareConcurrency && !deviceMemory ? `<br>cores: ${hardwareConcurrency}` :
 				!hardwareConcurrency && deviceMemory ? `<br>ram: ${deviceMemory}` : ''
-			}${typeof maxTouchPoints != 'undefined' ? `, touch: ${''+maxTouchPoints}` : ''}${bluetoothAvailability ? `, bluetooth` : ''}
+		}${typeof maxTouchPoints != 'undefined' ? `, touch: ${'' + maxTouchPoints}` : ''}${bluetoothAvailability ? `, bluetooth` : ''}
 		</div>
 		<div>ua parsed: ${userAgentParsed || HTMLNote.BLOCKED}</div>
 		<div class="relative">userAgent:${!uaPostReduction ? '' : `<span class="confidence-note">ua reduction</span>`}</div>

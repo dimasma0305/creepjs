@@ -3,6 +3,7 @@ import { createLieDetector, documentLie } from '../lies'
 import { getWebGLRendererConfidence, compressWebGLRenderer } from '../trash'
 import { createTimer, queueEvent, getOS, getUserAgentPlatform, decryptUserAgent, computeWindowsRelease, JS_ENGINE, logTestResult, isUAPostReduction, performanceLogger, hashSlice, IS_WORKER_SCOPE, IS_BLINK, getReportedPlatform } from '../utils/helpers'
 import { HTMLNote } from '../utils/html'
+import creepWorkerUrl from '../creep.ts?worker&url'
 
 export const enum Scope {
 	WORKER = 0,
@@ -13,7 +14,7 @@ export let WORKER_TYPE = ''
 export let WORKER_NAME = ''
 
 export async function spawnWorker() {
-	const ask = (fn) => {
+	const ask = (fn: () => any) => {
 		try {
 			return fn()
 		} catch (e) {
@@ -67,10 +68,10 @@ export async function spawnWorker() {
 			['platform', 'platformVersion', 'architecture', 'bitness', 'model', 'uaFullVersion'],
 		)
 		const { brands, mobile } = navigator.userAgentData || {}
-		const compressedBrands = (brands, captureVersion = false) => brands
+		const compressedBrands = (brands, captureVersion = false) => (brands || [])
 			.filter((obj) => !/Not/.test(obj.brand)).map((obj) => `${obj.brand}${captureVersion ? ` ${obj.version}` : ''}`)
 		const removeChromium = (brands) => (
-			brands.length > 1 ? brands.filter((brand) => !/Chromium/.test(brand)) : brands
+			(brands || []).length > 1 ? brands.filter((brand) => !/Chromium/.test(brand)) : brands
 		)
 
 		// compress brands
@@ -96,7 +97,19 @@ export async function spawnWorker() {
 		// @ts-ignore
 		const canvasOffscreenWebgl = new OffscreenCanvas(256, 256)
 		const contextWebgl = canvasOffscreenWebgl.getContext('webgl')
+		if (!contextWebgl) {
+			return {
+				webglVendor: undefined,
+				webglRenderer: undefined,
+			}
+		}
 		const rendererInfo = contextWebgl.getExtension('WEBGL_debug_renderer_info')
+		if (!rendererInfo) {
+			return {
+				webglVendor: contextWebgl.getParameter(contextWebgl.VENDOR),
+				webglRenderer: contextWebgl.getParameter(contextWebgl.RENDERER),
+			}
+		}
 		return {
 			webglVendor: contextWebgl.getParameter(rendererInfo.UNMASKED_VENDOR_WEBGL),
 			webglRenderer: contextWebgl.getParameter(rendererInfo.UNMASKED_RENDERER_WEBGL),
@@ -108,13 +121,13 @@ export async function spawnWorker() {
 		const month = new Date().getMonth()
 		// @ts-ignore
 		const year = Date().split` `[3] // current year
-		const format = (n) => (''+n).length == 1 ? `0${n}` : n
-		const dateString = `${month+1}/${format(date)}/${year}`
-		const dateStringUTC = `${year}-${format(month+1)}-${format(date)}`
+		const format = (n) => ('' + n).length == 1 ? `0${n}` : n
+		const dateString = `${month + 1}/${format(date)}/${year}`
+		const dateStringUTC = `${year}-${format(month + 1)}-${format(date)}`
 		// @ts-ignore
 		const utc = Date.parse(new Date(dateString))
 		const now = +new Date(dateStringUTC)
-		return +(((utc - now)/60000).toFixed(0))
+		return +(((utc - now) / 60000).toFixed(0))
 	}
 
 	const getLocale = () => {
@@ -184,7 +197,7 @@ export async function spawnWorker() {
 
 		// match engine locale to system locale to determine if locale entropy is trusty
 		let systemCurrencyLocale
-		const lang = (''+language).split(',')[0]
+		const lang = ('' + language).split(',')[0]
 		try {
 			systemCurrencyLocale = (1).toLocaleString((lang || undefined), {
 				style: 'currency',
@@ -193,7 +206,7 @@ export async function spawnWorker() {
 				minimumFractionDigits: 0,
 				maximumFractionDigits: 0,
 			})
-		} catch (e) {}
+		} catch (e) { }
 		const engineCurrencyLocale = (1).toLocaleString(undefined, {
 			style: 'currency',
 			currency: 'USD',
@@ -202,7 +215,7 @@ export async function spawnWorker() {
 			maximumFractionDigits: 0,
 		})
 		const localeEntropyIsTrusty = engineCurrencyLocale == systemCurrencyLocale
-		const localeIntlEntropyIsTrusty = new Set((''+language).split(',')).has(''+locale)
+		const localeIntlEntropyIsTrusty = new Set(('' + language).split(',')).has('' + locale)
 
 		const { href, pathname } = self.location || {}
 		const locationPathNameLie = (
@@ -217,7 +230,7 @@ export async function spawnWorker() {
 			lies: {
 				proto: protoLieLen ? lieDetail : false,
 			},
-			locale: ''+locale,
+			locale: '' + locale,
 			systemCurrencyLocale,
 			engineCurrencyLocale,
 			localeEntropyIsTrusty,
@@ -227,7 +240,7 @@ export async function spawnWorker() {
 			deviceMemory,
 			hardwareConcurrency,
 			language,
-			languages: ''+languages,
+			languages: '' + languages,
 			platform,
 			userAgent,
 			webglRenderer,
@@ -243,8 +256,8 @@ export async function spawnWorker() {
 	}
 	if (IS_WORKER_SCOPE) {
 		globalThis.ServiceWorkerGlobalScope ? onEvent('message', (e) => send(e.source)) :
-		globalThis.SharedWorkerGlobalScope ? onEvent('connect', (e) => send(e.ports[0])) :
-		send(self) // DedicatedWorkerGlobalScope
+			globalThis.SharedWorkerGlobalScope ? onEvent('connect', (e) => send(e.ports[0])) :
+				send(self) // DedicatedWorkerGlobalScope
 	}
 
 	return IS_WORKER_SCOPE ? Scope.WORKER : Scope.WINDOW
@@ -269,7 +282,7 @@ export default async function getBestWorkerScope() {
 				return resolve(null)
 			}, 3000)
 
-			const dedicatedWorker = ask(() => new Worker(scriptSource))
+			const dedicatedWorker = ask(() => new Worker(scriptSource, { type: 'module' }))
 			if (!hasConstructor(dedicatedWorker, 'Worker')) return resolve(null)
 
 			dedicatedWorker.onmessage = (event) => {
@@ -283,7 +296,7 @@ export default async function getBestWorkerScope() {
 				return resolve(null)
 			}, 3000)
 
-			const sharedWorker = ask(() => new SharedWorker(scriptSource))
+			const sharedWorker = ask(() => new SharedWorker(scriptSource, { type: 'module' }))
 			if (!hasConstructor(sharedWorker, 'SharedWorker')) return resolve(null)
 
 			sharedWorker.port.start()
@@ -301,7 +314,7 @@ export default async function getBestWorkerScope() {
 
 			if (!ask(() => navigator.serviceWorker.register)) return resolve(null)
 
-			return navigator.serviceWorker.register(scriptSource).then((registration) => {
+			return navigator.serviceWorker.register(scriptSource, { type: 'module' }).then((registration) => {
 				if (!hasConstructor(registration, 'ServiceWorkerRegistration')) return resolve(null)
 
 				return navigator.serviceWorker.ready.then((registration) => {
@@ -321,7 +334,7 @@ export default async function getBestWorkerScope() {
 			})
 		})
 
-		const scriptSource = './creep.js'
+		const scriptSource = creepWorkerUrl
 		WORKER_NAME = 'ServiceWorkerGlobalScope'
 		WORKER_TYPE = 'service' // loads fast but is not available in frames
 		let workerScope = await getServiceWorker({ scriptSource }).catch((error) => {
@@ -442,7 +455,7 @@ export default async function getBestWorkerScope() {
 				return FEATURE_CASE ? /_/.test(userAgentData.platformVersion) : false
 			}
 
-			const reportedVersionNumber = (/windows ([\d|\.]+)/i.exec(device)||[])[1]
+			const reportedVersionNumber = (/windows ([\d|\.]+)/i.exec(device) || [])[1]
 			const windows10OrHigherReport = +reportedVersionNumber == 10
 			const { platformVersion } = userAgentData
 			const versionMap: Record<string, string> = {
@@ -559,22 +572,18 @@ export function workerScopeHTML(fp) {
 		<strong>Worker</strong><span class="hash">${hashSlice($hash)}</span>
 		<div class="help">lang/timezone:</div>
 		<div class="block-text help" title="WorkerNavigator.language\nWorkerNavigator.languages\nIntl.Collator.resolvedOptions()\nIntl.DateTimeFormat.resolvedOptions()\nIntl.DisplayNames.resolvedOptions()\nIntl.ListFormat.resolvedOptions()\nIntl.NumberFormat.resolvedOptions()\nIntl.PluralRules.resolvedOptions()\nIntl.RelativeTimeFormat.resolvedOptions()\nNumber.toLocaleString()\nIntl.DateTimeFormat().resolvedOptions().timeZone\nDate.getDate()\nDate.getMonth()\nDate.parse()">
-			${
-				localeEntropyIsTrusty ? `${language} (${systemCurrencyLocale})` :
-					`${language} (<span class="bold-fail">${engineCurrencyLocale}</span>)`
-			}
-			${
-				locale === language ? '' : localeIntlEntropyIsTrusty ? ` ${locale}` :
-					` <span class="bold-fail">${locale}</span>`
-			}
-			<br>${timezoneLocation} (${''+timezoneOffset})
+			${localeEntropyIsTrusty ? `${language} (${systemCurrencyLocale})` :
+			`${language} (<span class="bold-fail">${engineCurrencyLocale}</span>)`
+		}
+			${locale === language ? '' : localeIntlEntropyIsTrusty ? ` ${locale}` :
+			` <span class="bold-fail">${locale}</span>`
+		}
+			<br>${timezoneLocation} (${'' + timezoneOffset})
 		</div>
 
-		<div class="relative">${
-			confidence ? `<span class="confidence-note">confidence: <span class="scale-up grade-${confidenceGrade}">${confidence}</span></span>` : ''
+		<div class="relative">${confidence ? `<span class="confidence-note">confidence: <span class="scale-up grade-${confidenceGrade}">${confidence}</span></span>` : ''
 		}gpu:</div>
-		<div class="block-text help" title="${
-			confidence ? `\nWebGLRenderingContext.getParameter()\ngpu compressed: ${compressedGPU}\nknown parts: ${parts || 'none'}\ngibberish: ${gibbers || 'none'}\nwarnings: ${warnings.join(', ') || 'none'}` : 'WebGLRenderingContext.getParameter()'
+		<div class="block-text help" title="${confidence ? `\nWebGLRenderingContext.getParameter()\ngpu compressed: ${compressedGPU}\nknown parts: ${parts || 'none'}\ngibberish: ${gibbers || 'none'}\nwarnings: ${warnings.join(', ') || 'none'}` : 'WebGLRenderingContext.getParameter()'
 		}">
 			${webglVendor ? webglVendor : ''}
 			${webglRenderer ? `<br>${webglRenderer}` : HTMLNote.UNSUPPORTED}
@@ -592,38 +601,37 @@ export function workerScopeHTML(fp) {
 		<div class="block-text help" title="WorkerNavigator.deviceMemory\nWorkerNavigator.hardwareConcurrency\nWorkerNavigator.platform\nWorkerNavigator.userAgent">
 			${`${system}${platform ? ` (${platform})` : ''}`}
 			${device ? `<br>${device}` : HTMLNote.BLOCKED}
-			${
-				hardwareConcurrency && deviceMemory ? `<br>cores: ${hardwareConcurrency}, ram: ${deviceMemory}` :
-				hardwareConcurrency && !deviceMemory ? `<br>cores: ${hardwareConcurrency}` :
+			${hardwareConcurrency && deviceMemory ? `<br>cores: ${hardwareConcurrency}, ram: ${deviceMemory}` :
+			hardwareConcurrency && !deviceMemory ? `<br>cores: ${hardwareConcurrency}` :
 				!hardwareConcurrency && deviceMemory ? `<br>ram: ${deviceMemory}` : ''
-			}
+		}
 		</div>
 
 		<div>userAgentData:</div>
 		<div class="block-text help" title="WorkerNavigator.userAgentData\nNavigatorUAData.getHighEntropyValues()">
 			<div>
 			${((userAgentData) => {
-				const {
-					architecture,
-					bitness,
-					brandsVersion,
-					uaFullVersion,
-					mobile,
-					model,
-					platformVersion,
-					platform,
-				} = userAgentData || {}
+			const {
+				architecture,
+				bitness,
+				brandsVersion,
+				uaFullVersion,
+				mobile,
+				model,
+				platformVersion,
+				platform,
+			} = userAgentData || {}
 
-				// @ts-ignore
-				const windowsRelease = computeWindowsRelease({ platform, platformVersion })
+			// @ts-ignore
+			const windowsRelease = computeWindowsRelease({ platform, platformVersion })
 
-				return !userAgentData ? HTMLNote.UNSUPPORTED : `
+			return !userAgentData ? HTMLNote.UNSUPPORTED : `
 					${(brandsVersion || []).join(',')}${uaFullVersion ? ` (${uaFullVersion})` : ''}
 					<br>${windowsRelease || `${platform} ${platformVersion}`} ${architecture ? `${architecture}${bitness ? `_${bitness}` : ''}` : ''}
 					${model ? `<br>${model}` : ''}
 					${mobile ? '<br>mobile' : ''}
 				`
-			})(userAgentData)}
+		})(userAgentData)}
 			</div>
 		</div>
 

@@ -1,15 +1,7 @@
+import { sha256 } from 'js-sha256'
 import { isFontOSBad } from '../fonts'
 import { WORKER_TYPE } from '../worker'
 import { getReportedPlatform } from './helpers'
-
-// https://stackoverflow.com/a/22429679
-const hashMini = (x) => {
-	const json = `${JSON.stringify(x)}`
-	const hash = json.split('').reduce((hash, char, i) => {
-		return Math.imul(31, hash) + json.charCodeAt(i) | 0
-	}, 0x811c9dc5)
-	return ('0000000' + (hash >>> 0).toString(16)).substr(-8)
-}
 
 // instance id
 const instanceId = (
@@ -17,20 +9,15 @@ const instanceId = (
 	Math.random().toString(36).slice(-7)
 )
 
-// https://stackoverflow.com/a/53490958
-// https://stackoverflow.com/a/43383990
-// https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest
-const hashify = (x, algorithm = 'SHA-256') => {
+const hashify = (x, _algorithm = 'SHA-256') => {
 	const json = `${JSON.stringify(x)}`
-	const jsonBuffer = new TextEncoder().encode(json)
-	return crypto.subtle.digest(algorithm, jsonBuffer).then((hashBuffer) => {
-		const hashArray = Array.from(new Uint8Array(hashBuffer))
-		const hashHex = hashArray.map((b) => ('00' + b.toString(16)).slice(-2)).join('')
-		return hashHex
-	})
+	return Promise.resolve(sha256(json))
 }
 
 async function cipher(data: any): Promise<string[]> {
+	if (typeof crypto === 'undefined' || !crypto.subtle || !crypto.subtle.generateKey) {
+		return ['', '', '']
+	}
 	const iv = crypto.getRandomValues(new Uint8Array(12))
 	const key = await crypto.subtle.generateKey(
 		{ name: 'AES-GCM', length: 256 },
@@ -82,7 +69,7 @@ const getBotHash = (fp, imports) => {
 		const windowsPlatformVersionLie = (
 			windowsRelease &&
 			fontPlatformVersion &&
-			!(''+windowsRelease).includes(fontPlatformVersion)
+			!('' + windowsRelease).includes(fontPlatformVersion)
 		)
 		// use font platform (window scope) to detect userAgent (worker scope) lies
 		const macOrWindowsPlatformVersionLie = (
@@ -107,8 +94,8 @@ const getBotHash = (fp, imports) => {
 		Object.values(stealth || {}).some((x) => x === true) // stealth lies are severe
 	)
 	const functionToStringHasProxy = (
-		!!( stealth || {})['Function.prototype.toString has invalid TypeError'] ||
-		!!( stealth || {})['Function.prototype.toString leaks Proxy behavior']
+		!!(stealth || {})['Function.prototype.toString has invalid TypeError'] ||
+		!!(stealth || {})['Function.prototype.toString leaks Proxy behavior']
 	)
 
 	// Pattern conditions that warrant rejection
@@ -295,19 +282,19 @@ const getFuzzyHash = async (fp) => {
 			if (key == '$hash' || key == 'lied') {
 				return acc
 			}
-			return {...acc, [`${sectionKey}.${key}`]: section[key] }
+			return { ...acc, [`${sectionKey}.${key}`]: section[key] }
 		}, {})
-		return {...acc, ...sectionMetrics}
+		return { ...acc, ...sectionMetrics }
 	}, {})
 
 	// reduce to 64 bins
 	const maxBins = 64
 	const metricKeysReported = Object.keys(metricsAll)
-	const binSize = Math.ceil(metricKeys.length/maxBins)
+	const binSize = Math.ceil(metricKeys.length / maxBins)
 
 	// update log
 	const devMode = window.location.host != 'abrahamjuliot.github.io'
-	if (devMode && (''+metricKeysReported != ''+metricKeys)) {
+	if (devMode && ('' + metricKeysReported != '' + metricKeys)) {
 		const newKeys = metricKeysReported.filter((key) => !metricKeys.includes(key))
 		const oldKeys = metricKeys.filter((key) => !metricKeysReported.includes(key))
 
@@ -325,7 +312,7 @@ const getFuzzyHash = async (fp) => {
 	const fuzzyFpMaster = metricKeys.reduce((acc, key, index) => {
 		if (!index || ((index % binSize) == 0)) {
 			const keySet = metricKeys.slice(index, index + binSize)
-			return {...acc, [''+keySet]: keySet.map((key) => metricsAll[key]) }
+			return { ...acc, ['' + keySet]: keySet.map((key) => metricsAll[key]) }
 		}
 		return acc
 	}, {})

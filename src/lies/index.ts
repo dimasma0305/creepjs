@@ -7,7 +7,7 @@ import { modal } from '../utils/html'
 // warm up while we detect lies
 try {
 	speechSynthesis.getVoices()
-} catch (err) {}
+} catch (err) { }
 
 // Collect lies detected
 function createLieRecords() {
@@ -74,7 +74,7 @@ function getBehemothIframe(win: Window): Window | null {
 const RAND = getRandomValues()
 const HAS_REFLECT = 'Reflect' in self
 
-function isTypeError(err:any): boolean {
+function isTypeError(err: any): boolean {
 	return err.constructor.name == 'TypeError'
 }
 
@@ -262,7 +262,7 @@ function queryLies({
 	)
 	if (detectProxies) {
 		const proxy1 = new Proxy(apiFunction, {})
-		const proxy2 = new Proxy(apiFunction, {})
+		let proxy2 = new Proxy(apiFunction, {})
 		const proxy3 = new Proxy(apiFunction, {})
 
 		lies = {
@@ -356,82 +356,81 @@ function createLieDetector(scope: Window & typeof globalThis) {
 			}
 
 			const interfaceObject = !!obj.prototype ? obj.prototype : obj
-			;[...new Set([
-				...Object.getOwnPropertyNames(interfaceObject),
-				...Object.keys(interfaceObject), // backup
-			])].sort().forEach((name) => {
-				const skip = (
-					name == 'constructor' ||
-					(target && !new Set(target).has(name)) ||
-					(ignore && new Set(ignore).has(name))
-				)
-				if (skip) return
+				;[...new Set([
+					...Object.getOwnPropertyNames(interfaceObject),
+					...Object.keys(interfaceObject), // backup
+				])].sort().forEach((name) => {
+					const skip = (
+						name == 'constructor' ||
+						(target && !new Set(target).has(name)) ||
+						(ignore && new Set(ignore).has(name))
+					)
+					if (skip) return
 
-				const objectNameString = /\s(.+)\]/
-				const apiName = `${
-					obj.name ? obj.name :
+					const objectNameString = /\s(.+)\]/
+					const apiName = `${obj.name ? obj.name :
 						objectNameString.test(obj) ? objectNameString.exec(obj)?.[1] :
 							undefined
-				}.${name}`
-				propsSearched.push(apiName)
-				try {
-					const proto = obj.prototype ? obj.prototype : obj
-					let res // response from getLies
-
-					// search if function
+						}.${name}`
+					propsSearched.push(apiName)
 					try {
-						const apiFunction = proto[name] // may trigger TypeError
-						if (typeof apiFunction == 'function') {
-							res = queryLies({
-								scope,
-								apiFunction: proto[name],
-								proto,
-								obj: null,
-								lieProps: props,
-							})
-							if (res.lied) {
-								documentLie(apiName, res.lieTypes)
-								return (props[apiName] = res.lieTypes)
-							}
-							return
-						}
-						// since there is no TypeError and the typeof is not a function,
-						// handle invalid values and ignore name, length, and constants
-						if (
-							name != 'name' &&
-							name != 'length' &&
-							name[0] !== name[0].toUpperCase()) {
-							const lie = ['failed descriptor.value undefined']
-							documentLie(apiName, lie)
-							return (
-								props[apiName] = lie
-							)
-						}
-					} catch (error) { }
-					// else search getter function
-					// @ts-ignore
-					const getterFunction = Object.getOwnPropertyDescriptor(proto, name).get!
-					res = queryLies({
-						scope,
-						apiFunction: getterFunction,
-						proto,
-						obj,
-						lieProps: props,
-					}) // send the obj for special tests
+						const proto = obj.prototype ? obj.prototype : obj
+						let res // response from getLies
 
-					if (res.lied) {
-						documentLie(apiName, res.lieTypes)
-						return (props[apiName] = res.lieTypes)
+						// search if function
+						try {
+							const apiFunction = proto[name] // may trigger TypeError
+							if (typeof apiFunction == 'function') {
+								res = queryLies({
+									scope,
+									apiFunction: proto[name],
+									proto,
+									obj: null,
+									lieProps: props,
+								})
+								if (res.lied) {
+									documentLie(apiName, res.lieTypes)
+									return (props[apiName] = res.lieTypes)
+								}
+								return
+							}
+							// since there is no TypeError and the typeof is not a function,
+							// handle invalid values and ignore name, length, and constants
+							if (
+								name != 'name' &&
+								name != 'length' &&
+								name[0] !== name[0].toUpperCase()) {
+								const lie = ['failed descriptor.value undefined']
+								documentLie(apiName, lie)
+								return (
+									props[apiName] = lie
+								)
+							}
+						} catch (error) { }
+						// else search getter function
+						// @ts-ignore
+						const getterFunction = Object.getOwnPropertyDescriptor(proto, name).get!
+						res = queryLies({
+							scope,
+							apiFunction: getterFunction,
+							proto,
+							obj,
+							lieProps: props,
+						}) // send the obj for special tests
+
+						if (res.lied) {
+							documentLie(apiName, res.lieTypes)
+							return (props[apiName] = res.lieTypes)
+						}
+						return
+					} catch (error) {
+						const lie = `failed prototype test execution`
+						documentLie(apiName, lie)
+						return (
+							props[apiName] = [lie]
+						)
 					}
-					return
-				} catch (error) {
-					const lie = `failed prototype test execution`
-					documentLie(apiName, lie)
-					return (
-						props[apiName] = [lie]
-					)
-				}
-			})
+				})
 		},
 	}
 }
@@ -932,22 +931,21 @@ interface LiesFingerprint {
 function liesHTML(fp: LiesFingerprint, pointsHTML: string): string {
 	const { lies: { data, totalLies, $hash } } = fp
 	return `
-	<div class="${totalLies ? ' lies' : ''}">lies (${!totalLies ? '0' : '' + totalLies}): ${
-		!totalLies ? 'none' : modal(
-			'creep-lies',
-			Object.keys(data).sort().map((key) => {
-				const lies = data[key]
-				return `
+	<div class="${totalLies ? ' lies' : ''}">lies (${!totalLies ? '0' : '' + totalLies}): ${!totalLies ? 'none' : modal(
+		'creep-lies',
+		Object.keys(data).sort().map((key) => {
+			const lies = data[key]
+			return `
 					<br>
 					<div style="padding:5px">
 						<strong>${key}</strong>:
 						${lies.map((lie) => `<div>- ${lie}</div>`).join('')}
 					</div>
 					`
-			}).join(''),
-			hashSlice($hash),
-		)
-	}${pointsHTML}</div>`
+		}).join(''),
+		hashSlice($hash),
+	)
+		}${pointsHTML}</div>`
 }
 
 export { getRandomValues, documentLie, createLieDetector, PHANTOM_DARKNESS, PARENT_PHANTOM, lieProps, prototypeLies, lieRecords, getLies, getPluginLies, liesHTML, PROTO_BENCHMARK }
