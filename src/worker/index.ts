@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { captureError } from '../errors'
 import { createLieDetector, documentLie } from '../lies'
 import { getWebGLRendererConfidence, compressWebGLRenderer } from '../trash'

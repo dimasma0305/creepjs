@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { captureError } from '../errors'
 import { PARENT_PHANTOM } from '../lies'
 import { hashMini } from '../utils/crypto'

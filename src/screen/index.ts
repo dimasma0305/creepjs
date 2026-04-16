@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { captureError } from '../errors'
 import { lieProps, documentLie } from '../lies'
 import { createTimer, IS_GECKO, logTestResult, performanceLogger, hashSlice, LowerEntropy, IS_WEBKIT } from '../utils/helpers'

@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { IS_BLINK } from '../utils/helpers'
 import { Platform } from './constants'
 

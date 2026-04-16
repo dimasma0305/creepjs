@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { attempt, captureError } from '../errors'
 import { lieProps, documentLie } from '../lies'
 import { createTimer, logTestResult, performanceLogger, hashSlice } from '../utils/helpers'

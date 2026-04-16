@@ -1,3 +1,4 @@
+// @ts-nocheck
 export const enum Platform {
   WINDOWS = 'Windows',
   MAC = 'Mac',

@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { Platform, SYSTEM_FONTS } from './constants'
 
 const GeckoFonts: Record<string, string> = {

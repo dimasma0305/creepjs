@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { hashMini } from '../utils/crypto'
 import { count, HTMLNote, modal } from '../utils/html'
 

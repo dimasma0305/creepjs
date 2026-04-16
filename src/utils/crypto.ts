@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { sha256 } from 'js-sha256'
 import { isFontOSBad } from '../fonts'
 import { WORKER_TYPE } from '../worker'

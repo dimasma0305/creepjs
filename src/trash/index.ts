@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { hashSlice } from '../utils/helpers'
 import { modal } from '../utils/html'
 

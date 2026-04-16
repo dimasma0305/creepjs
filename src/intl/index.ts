@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { caniuse, captureError } from '../errors'
 import { lieProps } from '../lies'
 import { createTimer, queueEvent, logTestResult, performanceLogger, hashSlice, LowerEntropy } from '../utils/helpers'

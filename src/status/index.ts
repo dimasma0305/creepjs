@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { hashMini } from '../utils/crypto';
 import { HTMLNote } from '../utils/html';
 

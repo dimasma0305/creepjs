@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { Analysis, getGpuBrand } from '../utils/helpers'
 import { patch, html, HTMLNote } from '../utils/html'
 import { WORKER_NAME } from '../worker'

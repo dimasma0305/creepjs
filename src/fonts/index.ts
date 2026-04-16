@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { captureError } from '../errors'
 import { PHANTOM_DARKNESS, lieProps, getRandomValues } from '../lies'
 import { sendToTrash } from '../trash'

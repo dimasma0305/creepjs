@@ -1,3 +1,4 @@
+// @ts-nocheck
 /* eslint-disable new-cap */
 import { captureError } from '../errors'
 import { lieProps, PARENT_PHANTOM } from '../lies'

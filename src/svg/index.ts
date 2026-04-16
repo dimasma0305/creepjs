@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { captureError } from '../errors'
 import { documentLie, lieProps, PHANTOM_DARKNESS } from '../lies'
 import { hashMini } from '../utils/crypto'

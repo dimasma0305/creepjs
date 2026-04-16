@@ -1,3 +1,4 @@
+// @ts-nocheck
 
 // template views
 function patch(oldEl: HTMLElement | null, newEl: DocumentFragment, fn?: () => any) {

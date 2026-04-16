@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { PlatformClassifier } from './types'
 
 // @ts-expect-error

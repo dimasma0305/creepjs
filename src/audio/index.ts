@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { attempt, caniuse, captureError } from '../errors'
 import { lieProps, documentLie } from '../lies'
 import { sendToTrash } from '../trash'

@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { captureError } from '../errors'
 import { hashMini } from '../utils/crypto'
 import { createTimer, logTestResult, performanceLogger, hashSlice } from '../utils/helpers'

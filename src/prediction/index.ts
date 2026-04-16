@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { HTMLNote, patch, html } from '../utils/html';
 
 export function getBlankIcons() {

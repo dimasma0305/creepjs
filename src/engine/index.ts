@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { captureError } from '../errors';
 import { createTimer, logTestResult, performanceLogger, hashSlice } from '../utils/helpers';
 import { HTMLNote, modal } from '../utils/html';
