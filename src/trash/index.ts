@@ -79,7 +79,7 @@ function compressWebGLRenderer(x: string): string | undefined {
 	if (!x) return
 
 	return (''+x)
-	.replace(/ANGLE \(|\sDirect3D.+|\sD3D.+|\svs_.+\)|\((DRM|POLARIS|LLVM).+|Mesa.+|(ATI|INTEL)-.+|Metal\s-\s.+|NVIDIA\s[\d|\.]+/ig, '')
+	.replace(/ANGLE \(|\sDirect3D.+|\sD3D.+|\svs_.+\)|\((DRM|POLARIS|LLVM).+|Mesa.+|(ATI|INTEL)-.+|Metal\s-\s.+|NVIDIA\s[\d|.]+/ig, '')
 	.replace(/(\s(ti|\d{1,2}GB|super)$)/ig, '')
 	.replace(/\s{2,}/g, ' ')
 	.trim()

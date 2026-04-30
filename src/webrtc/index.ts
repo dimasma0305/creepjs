@@ -183,7 +183,7 @@ const getCapabilities = (sdp) => {
 
 const getIPAddress = (sdp) => {
 	const blocked = '0.0.0.0'
-	const candidateEncoding = /((udp|tcp)\s)((\d|\w)+\s)((\d|\w|(\.|\:))+)(?=\s)/ig
+	const candidateEncoding = /((udp|tcp)\s)((\d|\w)+\s)((\d|\w|(\.|:))+)(?=\s)/ig
 	const connectionLineEncoding = /(c=IN\s)(.+)\s/ig
 	const connectionLineIpAddress = ((sdp.match(connectionLineEncoding) || [])[0] || '').trim().split(' ')[2]
 	if (connectionLineIpAddress && (connectionLineIpAddress != blocked)) {

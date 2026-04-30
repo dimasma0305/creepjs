@@ -62,7 +62,7 @@ const getWebRTCData = imports => {
 
 			let success = false
 			connection.onicecandidate = async e => {
-				const candidateEncoding = /((udp|tcp)\s)((\d|\w)+\s)((\d|\w|(\.|\:))+)(?=\s)/ig
+				const candidateEncoding = /((udp|tcp)\s)((\d|\w)+\s)((\d|\w|(\.|:))+)(?=\s)/ig
 				const connectionLineEncoding = /(c=IN\s)(.+)\s/ig
 				if (!e.candidate) {
 					return

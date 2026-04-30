@@ -231,7 +231,7 @@ const getExtensions = () => ({
 const getActiveChromeExtensions = async () => {
 	const extensions = getExtensions()
 	const urls = Object.keys(extensions).map(key => `chrome-extension://${key}/${extensions[key].file}`)
-	const idMatcher = /\/\/([^\/]+)/
+	const idMatcher = /\/\/([^/]+)/
 	const getName = res => extensions[idMatcher.exec(res.url)[1]].name
 	const result = Promise.all(urls.map(url => fetch(url).then(getName).catch(e => {}))).then(res => res.filter(x => !!x))
 	return result

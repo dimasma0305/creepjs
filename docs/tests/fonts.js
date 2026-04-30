@@ -145,7 +145,7 @@
 			families.forEach(family => {
 				const basefont = /, (.+)/.exec(family)[1]
 				const dimensions = getTextMetrics(context, family)
-				const font = /\'(.+)\'/.exec(family)[1]
+				const font = /'(.+)'/.exec(family)[1]
 				const support = (
 					dimensions.ascent != base[basefont].ascent ||
 					dimensions.descent != base[basefont].descent ||
@@ -361,7 +361,7 @@
 				svgText.style.setProperty('font-family', family)
 				const basefont = /, (.+)/.exec(family)[1]
 				const dimensions = getSVGDimensions(svgText)
-				const font = /\'(.+)\'/.exec(family)[1]
+				const font = /'(.+)'/.exec(family)[1]
 				if (
 					dimensions.width != base[basefont].width ||
 					dimensions.height != base[basefont].height ||
@@ -574,7 +574,7 @@
 				span.style.setProperty('--font', family)
 				const basefont = /, (.+)/.exec(family)[1]
 				const dimensions = getRectDimensions(span, range)
-				const font = /\'(.+)\'/.exec(family)[1]
+				const font = /'(.+)'/.exec(family)[1]
 				if (dimensions.clientWidth != base[basefont].clientWidth ||
 					dimensions.clientHeight != base[basefont].clientHeight) {
 					detectedClient.add(font)
@@ -736,7 +736,7 @@
 				span.style.setProperty('--font', family)
 				const basefont = /, (.+)/.exec(family)[1]
 				const dimensions = getPixelDimensions(style)
-				const font = /\'(.+)\'/.exec(family)[1]
+				const font = /'(.+)'/.exec(family)[1]
 				if (dimensions.width != base[basefont].width ||
 					dimensions.height != base[basefont].height) {
 					detectedViaPixel.add(font)
@@ -883,7 +883,7 @@
 				span.style.setProperty('--font', family)
 				const basefont = /, (.+)/.exec(family)[1]
 				const dimensions = getLengthDimensions(span)
-				const font = /\'(.+)\'/.exec(family)[1]
+				const font = /'(.+)'/.exec(family)[1]
 				if (dimensions.scrollWidth != base[basefont].scrollWidth ||
 					dimensions.scrollHeight != base[basefont].scrollHeight) {
 					detectedViaScroll.add(font)

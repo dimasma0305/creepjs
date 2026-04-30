@@ -455,7 +455,7 @@ export default async function getBestWorkerScope() {
 				return FEATURE_CASE ? /_/.test(userAgentData.platformVersion) : false
 			}
 
-			const reportedVersionNumber = (/windows ([\d|\.]+)/i.exec(device) || [])[1]
+			const reportedVersionNumber = (/windows ([\d|.]+)/i.exec(device) || [])[1]
 			const windows10OrHigherReport = +reportedVersionNumber == 10
 			const { platformVersion } = userAgentData
 			const versionMap: Record<string, string> = {

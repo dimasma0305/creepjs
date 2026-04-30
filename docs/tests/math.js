@@ -276,7 +276,7 @@
 
 	const polyMaths = Object.keys(maths).reduce((acc, key) => {
 		const methodName = /Math\.(.+)\(/.exec(key)[1]
-		return !new RegExp(`(\t|\s|\n)${methodName}:`, 'gm').test(poly) ? {
+		return !new RegExp(`(\t|s|\n)${methodName}:`, 'gm').test(poly) ? {
 			...acc,
 			[key]: maths[key]
 		} : {
